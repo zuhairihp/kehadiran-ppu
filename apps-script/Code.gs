@@ -4,11 +4,10 @@
  * Pasang:
  * 1. script.google.com > New project, tampal fail ini ke Code.gs.
  * 2. Pilih fungsi "persediaan", tekan Run dan benarkan akses. Google Sheet dan folder surat
- *    dicipta dalam Drive anda. Alamat Sheet, kod admin dan kod cikgu dipaparkan dalam Execution log.
+ *    dicipta dalam Drive anda. Alamat Sheet dipaparkan dalam Execution log.
  * 3. Deploy > New deployment > Web app. Execute as: Me. Who has access: Anyone.
  * 4. Salin alamat yang berakhir dengan /exec ke dalam config.js (versi GitHub).
- * Setiap permintaan disemak dengan kod akses. Tukar kod: Project Settings > Script Properties
- * (KOD_ADMIN, KOD_GURU).
+ * AMARAN: tiada kod akses. Sesiapa yang tahu alamat /exec boleh membaca, mengubah dan memadam semua data.
  */
 /** Pilihan: ID fail JSON dalam Drive anda yang mengandungi data awal; dibaca oleh masukkanData. */
 var FAIL_DATA_AWAL = '';
@@ -34,12 +33,12 @@ function adaHalaman_() {
   try { HtmlService.createHtmlOutputFromFile('Index'); return true; } catch (x) { return false; }
 }
 
-/** Untuk halaman di GitHub Pages. Isi permintaan: {kod, op, a}. */
+/** Untuk halaman di GitHub Pages. Isi permintaan: {op, a}. */
 function doPost(e) {
   var t;
   try {
     var b = JSON.parse(e.postData.contents);
-    t = '{"r":' + api(b.kod, b.op, JSON.stringify(b.a || {})) + '}';
+    t = '{"r":' + api(b.op, JSON.stringify(b.a || {})) + '}';
   } catch (x) {
     t = JSON.stringify({ ralat: String(x && x.message || x) });
   }
@@ -52,11 +51,8 @@ function persediaan() {
   p.setProperty('SHEET', ss.getId());
   Object.keys(LAJUR).forEach(function (k) { helaian_(k); });
   if (!p.getProperty('FOLDER')) p.setProperty('FOLDER', DriveApp.createFolder('Surat Kehadiran PPU').getId());
-  if (!p.getProperty('KOD_ADMIN')) p.setProperty('KOD_ADMIN', kodRawak_());
-  if (!p.getProperty('KOD_GURU')) p.setProperty('KOD_GURU', kodRawak_());
   console.log('Google Sheet: ' + ss.getUrl());
   if (FAIL_DATA_AWAL) masukkanData();
-  console.log('Kod admin: ' + p.getProperty('KOD_ADMIN') + '   Kod cikgu: ' + p.getProperty('KOD_GURU'));
 }
 
 /** Masukkan data awal dari Drive. Selamat diulang: rekod yang sudah ada tidak disentuh. */
@@ -75,29 +71,21 @@ function masukkanData() {
   });
 }
 
-function kodRawak_() {
-  return Utilities.getUuid().replace(/-/g, '').slice(0, 10);
-}
-
-/** Satu pintu masuk untuk halaman. Setiap panggilan disemak semula dengan kod akses. */
-function api(kod, op, teks) {
+/** Satu pintu masuk untuk halaman. Tiada semakan kod akses. */
+function api(op, teks) {
   var p = PropertiesService.getScriptProperties();
-  var peranan = kod && kod === p.getProperty('KOD_ADMIN') ? 'admin' : kod && kod === p.getProperty('KOD_GURU') ? 'guru' : '';
-  if (!peranan) throw new Error('KOD_SALAH');
   var a = JSON.parse(teks || '{}'), r;
   if (op === 'muat') {
-    r = { peranan: peranan };
+    r = { peranan: 'admin' };
     ['guru', 'kohort', 'pelajar', 'tetapan', 'markah'].forEach(function (k) { r[k] = baca_(k); });
   } else if (op === 'rekod') {
     r = baca_('kehadiran', String(a.kohort));
   } else if (op === 'markah') {
     r = baca_('markah', String(a.kohort));
   } else if (op === 'simpan') {
-    bolehTulis_(peranan, a.kol); simpan_(a.kol, a.id, a.data); r = 1;
+    semakKol_(a.kol); simpan_(a.kol, a.id, a.data); r = 1;
   } else if (op === 'padam') {
-    bolehTulis_(peranan, a.kol);
-    if (peranan !== 'admin') throw new Error('Hanya admin boleh memadam.');
-    padam_(a.kol, a.id); r = 1;
+    semakKol_(a.kol); padam_(a.kol, a.id); r = 1;
   } else if (op === 'surat') {
     if (!JENIS_FAIL[a.jenis]) throw new Error('Guna gambar JPG, PNG atau fail PDF.');
     var b = Utilities.base64Decode(a.data);
@@ -113,9 +101,8 @@ function api(kod, op, teks) {
   return JSON.stringify(r);
 }
 
-function bolehTulis_(peranan, kol) {
+function semakKol_(kol) {
   if (!Object.prototype.hasOwnProperty.call(LAJUR, kol)) throw new Error('Data tidak dikenali.');
-  if (kol !== 'kehadiran' && kol !== 'markah' && peranan !== 'admin') throw new Error('Hanya admin boleh mengubah tetapan.');
 }
 
 /** Hanya fail di dalam folder surat boleh dibaca atau dibuang. */
