@@ -183,14 +183,14 @@ const baca1=k=>{try{return localStorage.getItem(k)||''}catch(x){return ''}},tuli
 const sahApi=s=>/^https:[/]{2}script[.]google[.]com[/](a[/]macros[/][\w.-]+|macros)[/]s[/][\w-]+[/]exec$/.test(s||'');
 const pasangan=!!window.KEHADIRAN_PASANG,API=[(window.KEHADIRAN_PASANG||{}).api,baca1('alamat-hadir')].find(sahApi)||'';
 const gas=dalamGas||(pasangan&&API);
-const panggilApi=async(op,a)=>{let t;try{t=await(await fetch(API,{method:'POST',body:JSON.stringify({kod:kodAkses,op,a:a||{}})})).text()}catch(x){throw Error('Tiada sambungan. Semak internet dan cuba semula.')}let j;try{j=JSON.parse(t)}catch(x){throw Error('Apps Script tidak menjawab dengan betul. Pastikan web app dibuka kepada Anyone.')}if(j.ralat)throw Error(j.ralat);return j.r};
-const panggil=(op,a)=>!dalamGas?panggilApi(op,a):new Promise((ok,no)=>google.script.run.withSuccessHandler(r=>ok(JSON.parse(r))).withFailureHandler(no).api(kodAkses,op,JSON.stringify(a||{})));
-let kodAkses=baca1('kod-hadir');try{kodAkses=kodAkses||sessionStorage.getItem('kod-hadir')||''}catch(x){}
+const panggilApi=async(op,a)=>{let t;try{t=await(await fetch(API,{method:'POST',body:JSON.stringify({op,a:a||{}})})).text()}catch(x){throw Error('Tiada sambungan. Semak internet dan cuba semula.')}let j;try{j=JSON.parse(t)}catch(x){throw Error('Apps Script tidak menjawab dengan betul. Pastikan web app dibuka kepada Anyone.')}if(j.ralat)throw Error(j.ralat);return j.r};
+const panggil=(op,a)=>!dalamGas?panggilApi(op,a):new Promise((ok,no)=>google.script.run.withSuccessHandler(r=>ok(JSON.parse(r))).withFailureHandler(no).api(op,JSON.stringify(a||{})));
+/* Kod akses tidak lagi digunakan; buang yang pernah disimpan pada peranti */
+tulis1('kod-hadir','');try{sessionStorage.removeItem('kod-hadir')}catch(x){}
 const b64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=()=>no(Error('Fail tidak dapat dibaca.'));r.readAsDataURL(f)});
 const Gas={
- async mula(){if(!kodAkses){peranan='';sedia=true;return lukis()}
-  try{const d=await panggil('muat');peranan=d.peranan;for(const c of['guru','kohort','pelajar','tetapan','markah'])D[c]=d[c]||{};sedia=true;lukis()}
-  catch(x){if(/KOD_SALAH/.test(mesej(x))){kodAkses='';tulis1('kod-hadir','');peranan='';sedia=true;lukis();toast('Kod akses tidak sah.')}else gagalMuat(x)}},
+ async mula(){try{const d=await panggil('muat');peranan=d.peranan;for(const c of['guru','kohort','pelajar','tetapan','markah'])D[c]=d[c]||{};sedia=true;lukis()}
+  catch(x){gagalMuat(x)}},
  rekod:k=>panggil('rekod',{kohort:k}).then(r=>{for(const i in D.kehadiran)if(D.kehadiran[i].kohort===k)delete D.kehadiran[i];Object.assign(D.kehadiran,r);rekodSedia[k]=true;lukis()}).catch(gagalMuat),
  async markahTerkini(k){let r;try{r=await panggil('markah',{kohort:k})}catch(x){throw /tidak dikenali/.test(mesej(x))?Error('Code.gs perlu dikemas kini untuk menyimpan markah.'):x}for(const i in D.markah)if(D.markah[i].kohort===k)delete D.markah[i];Object.assign(D.markah,r)},
  simpan:(kol,id,data)=>panggil('simpan',{kol,id,data}),
@@ -527,18 +527,17 @@ const buangContoh=async()=>{const ks=semua('kohort').filter(k=>k.contoh).map(k=>
  const a=[...semua('kehadiran').filter(r=>ks.includes(r.kohort)).map(r=>['kehadiran',r.id]),...semua('markah').filter(r=>ks.includes(r.kohort)).map(r=>['markah',r.id]),...['pelajar','guru','kohort'].flatMap(c=>semua(c).filter(x=>x.contoh||(c==='pelajar'&&ks.includes(x.kohort))).map(x=>[c,x.id]))];let i=0;for(const x of a){$('#dok').textContent=`Memadam ${++i}/${a.length}`;await padam(...x)}toast('Data contoh dipadam.')};
 
 /* ---------- Lukis dan navigasi ---------- */
-const gerbang=()=>`<div class="pembuka"><div><h1>Masukkan kod akses</h1><p>Kod cikgu untuk mengambil kehadiran, atau kod admin untuk tetapan.</p></div>${UNIT}</div><form class="panel alat" data-gerbang><label style="flex:1 1 240px">Kod akses<input id="kod" type="password" autocomplete="off" required></label><button class="main">Masuk</button><label class="pilihp" style="flex-basis:100%;font-weight:400"><input type="checkbox" id="ingat"><span>Ingat kod pada peranti ini<small class="dim">Jangan pilih pada komputer yang dikongsi.</small></span></label></form>`;
 const sambung=()=>`<div class="pembuka"><div><h1>Sambungkan portal</h1><p>Tampal alamat web app Google Apps Script. Data disimpan dalam Google Sheet dan Google Drive.</p></div>${UNIT}</div><form class="panel alat" data-sambung><label style="flex:1 1 320px">Alamat web app<input id="alamat" type="url" autocomplete="off" required placeholder="Berakhir dengan /exec"></label><button class="main">Sambung</button></form>`;
 const lukis=()=>{if(!sedia)return;const f=document.activeElement,fid=f&&isi.contains(f)?f.id:'',ps=fid&&f.selectionStart!=null?[f.selectionStart,f.selectionEnd]:null,buk=[...isi.querySelectorAll('details')].map(d=>d.open),nl=fid&&f.value,cari=($('#cari')||{}).value;
  const nv=[['kehadiran','Kehadiran'],['markah','Markah'],['laporan','Laporan'],...(peranan==='admin'?[['tetapan','Tetapan']]:[])];
  if(S.v==='tetapan'&&peranan!=='admin')S.v='kehadiran';
  if(S.guru&&!D.guru[S.guru])S.guru='';
- $('#nav').innerHTML=peranan&&peranan!=='lihat'?nv.map(n=>`<button data-ke="${n[0]}" ${(S.v==='statistik'?'laporan':S.v==='kehadiran'&&S.bhg?S.bhg:S.v)===n[0]?'aria-current="page"':''}>${n[1]}</button>`).join('')+(gas?'<button data-keluar>Keluar</button>':'')+(S.guru?'<button data-tukar>Tukar nama</button>':''):'';
+ $('#nav').innerHTML=peranan&&peranan!=='lihat'?nv.map(n=>`<button data-ke="${n[0]}" ${(S.v==='statistik'?'laporan':S.v==='kehadiran'&&S.bhg?S.bhg:S.v)===n[0]?'aria-current="page"':''}>${n[1]}</button>`).join('')+(S.guru?'<button data-tukar>Tukar nama</button>':''):'';
  if(S.guru&&S.v==='kehadiran')new Set(tugas(S.guru).map(x=>x[0])).forEach(k=>B.rekodMinta(k));if(S.k&&S.v==='kehadiran')B.rekodMinta(S.k);
- isi.innerHTML=pasangan&&!gas?sambung():!peranan&&gas?gerbang():peranan==='lihat'?'<section class="panel"><h2>Akses belum dibuka</h2><p style="margin-top:8px">Minta pemilik portal beri akaun ini akses Contributor atau Editor.</p></section>':S.v==='laporan'?laporan():S.v==='statistik'?statistik():S.v==='tetapan'?tetapan():S.m?(S.bhg==='markah'?markah():ambil()):S.guru?pilihKohort():pilihGuru();
+ isi.innerHTML=pasangan&&!gas?sambung():peranan==='lihat'?'<section class="panel"><h2>Akses belum dibuka</h2><p style="margin-top:8px">Minta pemilik portal beri akaun ini akses Contributor atau Editor.</p></section>':S.v==='laporan'?laporan():S.v==='statistik'?statistik():S.v==='tetapan'?tetapan():S.m?(S.bhg==='markah'?markah():ambil()):S.guru?pilihKohort():pilihGuru();
  isi.querySelectorAll('details').forEach((d,i)=>d.open=!!buk[i]);
  if(cari&&$('#cari')){$('#cari').value=cari;tapis(cari)}
- if(fid){const n=document.getElementById(fid);if(n){if(nl!=null&&/^(kod|paras|tarikh|jam)$/.test(fid))n.value=nl;n.focus({preventScroll:true});if(ps)try{n.setSelectionRange(...ps)}catch(x){}}}};
+ if(fid){const n=document.getElementById(fid);if(n){if(nl!=null&&/^(paras|tarikh|jam)$/.test(fid))n.value=nl;n.focus({preventScroll:true});if(ps)try{n.setSelectionRange(...ps)}catch(x){}}}};
 const tapis=q=>isi.querySelectorAll('.guru button').forEach(b=>b.hidden=!b.textContent.toLowerCase().includes(q.toLowerCase()));
 const pergi=o=>{const asal=S.v;Object.assign(S,o);if(o.v&&o.v!==asal)try{history.replaceState(null,'','#'+S.v)}catch(x){}
  if(B.segar){for(const k in rekodSedia)delete rekodSedia[k];for(const k in minta)delete minta[k]}
@@ -592,8 +591,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
  if(d.tambahcuti)return borangCuti(d.tambahcuti);
  if(d.buangcuti){const [id,i]=d.buangcuti.split('|'),x=D.tetapan[id];return buka('Buang cuti ini?',`<p>${tkh(x.cuti[i].t)}, ${e(x.cuti[i].nama)}</p>`,()=>simpan('tetapan',id,{...x,cuti:x.cuti.filter((c,n)=>n!==+i)}),'Buang cuti')}
  if('contoh'in d){b.disabled=true;try{await isiContoh();toast('Data contoh dimasukkan.')}catch(x){}return lukis()}
- if('buangcontoh'in d)return buka('Padam data contoh?','<p>Semua cikgu, kohort dan pelajar contoh, serta kehadiran kohort contoh akan dipadam. Tindakan ini tidak boleh dibatalkan.</p>',buangContoh,'Padam data contoh');
- if('keluar'in d){kodAkses='';tulis1('kod-hadir','');try{sessionStorage.removeItem('kod-hadir')}catch(x){}peranan='';for(const c in D)D[c]={};for(const k in draf)delete draf[k];for(const k in jamDraf)delete jamDraf[k];for(const k in drafM)delete drafM[k];Object.assign(S,{v:'kehadiran',guru:'',k:'',m:''});lukis()}});
+ if('buangcontoh'in d)return buka('Padam data contoh?','<p>Semua cikgu, kohort dan pelajar contoh, serta kehadiran kohort contoh akan dipadam. Tindakan ini tidak boleh dibatalkan.</p>',buangContoh,'Padam data contoh');});
 document.addEventListener('focusin',ev=>{const t=ev.target;if(t.dataset&&t.dataset.mpel){S.petakM=t.id;t.select()}});
 document.addEventListener('keydown',ev=>{const t=ev.target;if(!t.dataset||!t.dataset.mpel||!/^(Enter|ArrowDown|ArrowUp)$/.test(ev.key))return;ev.preventDefault();const [,i,j]=t.id.split('-'),n=document.getElementById(`m-${+i+(ev.key==='ArrowUp'?-1:1)}-${j}`);if(n)n.focus()});
 document.addEventListener('paste',ev=>{const t=ev.target;if(!t.dataset||!t.dataset.mpel)return;const s=(ev.clipboardData.getData('text')||'').replace(/\r/g,'').replace(/\n+$/,'');if(!/[\t\n]/.test(s))return;ev.preventDefault();const [,i,j]=t.id.split('-');let n=0,luar=0;s.split('\n').forEach((b,a)=>b.split('\t').forEach((v,c)=>{const x=document.getElementById(`m-${+i+a}-${+j+c}`);if(x){isiSel(x,v.trim().slice(0,7));n++}else luar++}));segarM();toast(`${n} markah ditampal.${luar?' '+luar+' nilai di luar jadual tidak dimasukkan.':''} Semak, kemudian tekan Simpan markah.`)});
@@ -606,7 +604,6 @@ document.addEventListener('change',ev=>{const t=ev.target;
  else if(t.id==='lk'||t.id==='lm'||t.id==='tp'||t.id==='tk'){S[t.id]=t.value;S.semuaSesi=0;lukis()}
  else if((t.id==='kmula'||t.id==='ktamat')&&'auto'in $('#kmula').dataset&&sahTkh(nilai('kmula'))&&sahTkh(nilai('ktamat'))&&nilai('kmula')<nilai('ktamat'))bahagi(nilai('kmula'),nilai('ktamat')).forEach((x,i)=>{$('#sm'+i).value=x.mula;$('#st'+i).value=x.tamat})});
 isi.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target;
- if('gerbang'in f.dataset){kodAkses=nilai('kod');tulis1('kod-hadir',$('#ingat').checked?kodAkses:'');try{sessionStorage.setItem('kod-hadir',kodAkses)}catch(x){}f.querySelector('button').disabled=true;Gas.mula()}
  if('sambung'in f.dataset){const a=nilai('alamat');if(!sahApi(a))return toast('Alamat tidak sah. Salin alamat Web app yang berakhir dengan /exec.');tulis1('alamat-hadir',a);location.reload()}
  if('paras'in f.dataset){const n=+nilai('paras');if(n>=1&&n<=100)simpan('tetapan','umum',{...(D.tetapan.umum||{}),paras:n}).then(()=>toast('Paras amaran disimpan.'),()=>{});else toast('Isi peratus antara 1 dan 100.')}});
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(sedia&&/^(kehadiran|laporan|statistik|tetapan)$/.test(h)&&h!==S.v)pergi({v:h})});

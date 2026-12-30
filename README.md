@@ -2,12 +2,12 @@
 
 Portal kehadiran dan markah pelajar, Program Teknologi Penyejukan dan Penyamanan Udara, Kolej Vokasional Alor Setar.
 
-Aplikasi berada di GitHub Pages dan boleh dipasang pada telefon atau komputer. Data disimpan dalam Google Sheet, dan surat pelajar dalam Google Drive milik admin. Tiada nama pelajar, No. K/P atau kod akses dalam repositori ini.
+Aplikasi berada di GitHub Pages dan boleh dipasang pada telefon atau komputer. Data disimpan dalam Google Sheet, dan surat pelajar dalam Google Drive milik admin. Tiada nama pelajar atau No. K/P dalam repositori ini.
 
 ## Pasang pelayan (sekali sahaja)
 
 1. Buka <https://script.google.com>, tekan **New project**, dan tampal `apps-script/Code.gs`.
-2. Pilih fungsi `persediaan`, tekan **Run** dan benarkan akses. Google Sheet dan folder surat dicipta sendiri. Kod admin dan kod cikgu dipaparkan dalam **Execution log**.
+2. Pilih fungsi `persediaan`, tekan **Run** dan benarkan akses. Google Sheet dan folder surat dicipta sendiri.
 3. **Deploy > New deployment > Web app**. Execute as: **Me**. Who has access: **Anyone**.
 4. Salin alamat yang berakhir dengan `/exec` ke dalam `config.js`.
 
