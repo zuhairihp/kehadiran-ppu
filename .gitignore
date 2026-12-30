@@ -1,0 +1,7 @@
+# Data pelajar tidak boleh masuk ke repositori ini
+DataPelajar.gs
+*.json
+*.csv
+*.tsv
+*.xlsx
+*.pdf
