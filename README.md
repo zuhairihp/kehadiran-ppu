@@ -21,6 +21,17 @@ Aplikasi berada di GitHub Pages dan boleh dipasang pada telefon atau komputer. D
 
 Selepas mengubah `Code.gs`: **Deploy > Manage deployments > Edit > Version: New version > Deploy**. Alamat `/exec` kekal sama.
 
+## Sandaran mingguan
+
+1. Dalam projek Apps Script yang sama, tekan **+ > Script**, namakan `Sandaran`, dan tampal `apps-script/Sandaran.gs`.
+2. Pilih fungsi `hidupkanSandaran`, tekan **Run** dan benarkan akses.
+
+Salinan Google Sheet disimpan dalam folder **Sandaran Kehadiran PPU** setiap Jumaat malam. 12 salinan terkini dikekalkan. Web app tidak perlu diterbitkan semula.
+
+## Tanpa internet
+
+Kehadiran baharu yang diambil tanpa internet disimpan pada peranti dan dihantar apabila aplikasi dibuka dengan internet. Rekod yang sudah disimpan, markah, surat dan PDF masih memerlukan internet.
+
 ## Ambil data sebagai Excel
 
 Buka Google Sheet **Data Kehadiran PPU**, kemudian **File > Download > Microsoft Excel (.xlsx)**.
