@@ -1,5 +1,5 @@
 /* Rangka aplikasi sahaja disimpan. Data pelajar (script.google.com) tidak pernah disimpan di sini. */
-const NAMA = 'kehadiran-ppu-11', RANGKA = ['./', 'config.js', 'manifest.webmanifest', 'ikon/ikon-192.png', 'latar/kvas.webp'];
+const NAMA = 'kehadiran-ppu-12', RANGKA = ['./', 'config.js', 'manifest.webmanifest', 'ikon/ikon-192.png', 'latar/kvas.webp'];
 const LUAR = ['cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 self.addEventListener('install', e => e.waitUntil(caches.open(NAMA).then(c => c.addAll(RANGKA)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('kehadiran-ppu-') && n !== NAMA).map(n => caches.delete(n)))).then(() => self.clients.claim())));
